@@ -1,0 +1,539 @@
+﻿@using Tourism.Models.Relations
+@using Tourism.Models
+@using Tourism.ViewModel
+@model MyBookingsViewModel
+@using System.Security.Claims
+
+@{
+    Layout = "TouristHotelLayout";
+}
+
+@{
+    ViewData["Title"] = "My Room Bookings";
+   
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base href="~/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - Tourism</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #9370db;
+            --secondary-color: #f47b9c;
+            --card-bg: #ffffff;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+      
+
+    
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            padding: 2rem;
+            flex: 1;
+            transition: margin-left 0.3s ease;
+        }
+
+            .main-content.expanded {
+                margin-left: 0;
+            }
+
+        /* Page Header */
+        .page-header {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--secondary-color), var(--primary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+        }
+
+        /* Alerts */
+        .alert {
+            border-radius: 12px;
+            border: none;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        /* Booking Cards */
+        .booking-card {
+            background: var(--card-bg);
+            border-radius: 1.25rem;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: none;
+            height: 100%;
+        }
+
+            .booking-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            }
+
+        .booking-card-body {
+            padding: 1.5rem;
+        }
+
+        .booking-hotel-name {
+            color: var(--primary-color);
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+            .booking-hotel-name i {
+                color: var(--primary-color);
+            }
+
+        .booking-subtitle {
+            color: #6c757d;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+
+        .booking-divider {
+            border-top: 2px solid #f3f4f6;
+            margin: 1rem 0;
+        }
+
+        .booking-date-section {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .date-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+            .date-label.checkin {
+                color: var(--success-color);
+            }
+
+            .date-label.checkout {
+                color: var(--danger-color);
+            }
+
+        .date-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #000;
+            margin-top: 0.25rem;
+        }
+
+        .booking-info-section {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--primary-color);
+        }
+
+        .info-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #000;
+            margin-top: 0.25rem;
+        }
+
+        .cancel-btn {
+            background: var(--danger-color);
+            border: none;
+            color: white;
+            padding: 0.75rem;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+            .cancel-btn:hover {
+                background: #dc2626;
+                transform: translateY(-2px);
+            }
+
+        .disabled-btn {
+            background: #9ca3af;
+            border: none;
+            color: white;
+            padding: 0.75rem;
+            border-radius: 10px;
+            font-weight: 600;
+            width: 100%;
+            cursor: not-allowed;
+        }
+
+        /* Empty State */
+        .empty-state {
+            background: var(--card-bg);
+            padding: 4rem 2rem;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+            .empty-state i {
+                font-size: 4rem;
+                color: var(--primary-color);
+                opacity: 0.3;
+                margin-bottom: 1rem;
+            }
+
+            .empty-state .lead {
+                color: #6b7280;
+                margin-bottom: 1.5rem;
+            }
+
+        .explore-btn {
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+            .explore-btn:hover {
+                background: #7c3aed;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(147, 112, 219, 0.4);
+                color: white;
+            }
+
+      
+        /* Responsive */
+        @@media (max-width: 992px) {
+            .sidebar
+
+        {
+            transform: translateX(-100%);
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        .main-content,
+        .site-footer {
+            margin-left: 0;
+        }
+
+        .navbar-right {
+            gap: 0.8rem;
+        }
+
+        .balance-display,
+        .bookings-btn {
+            padding: 0.5rem 0.8rem;
+            font-size: 0.9rem;
+        }
+
+        .user-info span {
+            display: none;
+        }
+
+        }
+
+        @@media (max-width: 768px) {
+            .page-title
+
+        {
+            font-size: 2rem;
+        }
+
+        .page-header {
+            padding: 1.5rem 1rem;
+        }
+
+        }
+    </style>
+</head>
+<body>
+
+   
+
+  
+
+    <!-- Main Content -->
+    <main class="main-content expanded" id="mainContent">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="bi bi-calendar-check me-2"></i>My Current Bookings
+                </h1>
+            </div>
+
+            <!-- Success/Error Messages -->
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <!-- Bookings Content -->
+            @if ((Model.RoomBookings == null || !Model.RoomBookings.Any()) && (Model.TripBookings == null || !Model.TripBookings.Any()))
+            {
+                <div class="empty-state">
+                    <i class="bi bi-journal-x"></i>
+                    <p class="lead">You currently have no active bookings.</p>
+                    <a asp-action="ShowAllHotels" class="explore-btn">
+                        <i class="bi bi-search me-2"></i>Explore Hotels & Trips
+                    </a>
+                </div>
+            }
+            else
+            {
+                <!-- Room Bookings Section -->
+                @if (Model.RoomBookings != null && Model.RoomBookings.Any())
+                {
+                    <h3 class="section-title mb-4" style="color: var(--primary-color);">
+                        <i class="bi bi-building me-2"></i>Hotel Room Bookings
+                    </h3>
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-5">
+                        @foreach (var booking in Model.RoomBookings.OrderByDescending(b => b.startDate))
+                        {
+                            <div class="col">
+                                <div class="booking-card">
+                                    <div class="booking-card-body">
+                                        <h5 class="booking-hotel-name">
+                                            <i class="bi bi-house-door-fill me-2"></i>@(booking.room?.hotel?.name ?? "Hotel Name N/A")
+                                        </h5>
+
+                                        <p class="booking-subtitle">
+                                            Booking ID: <span class="fw-semibold text-dark">#@booking.bookId</span> |
+                                            Room: <span class="fw-semibold">@(booking.room?.number ?? "N/A")</span>
+                                        </p>
+
+                                        <div class="booking-divider"></div>
+
+                                        <!-- Check-in / Check-out -->
+                                        <div class="booking-date-section">
+                                            <div class="row text-center">
+                                                <div class="col-6">
+                                                    <p class="date-label checkin mb-1">Check-In</p>
+                                                    <h6 class="date-value mb-0">@booking.startDate.ToString("MMM dd, yyyy")</h6>
+                                                </div>
+                                                <div class="col-6">
+                                                    <p class="date-label checkout mb-1">Check-Out</p>
+                                                    <h6 class="date-value mb-0">@booking.endDate.ToString("MMM dd, yyyy")</h6>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Guests & Cost -->
+                                        <div class="booking-info-section">
+                                            <div class="row text-center">
+                                                <div class="col-6">
+                                                    <p class="info-label mb-1">Guests</p>
+                                                    <h6 class="info-value mb-0">
+                                                        <i class="bi bi-person-fill"></i> @booking.numberOfGuests
+                                                    </h6>
+                                                </div>
+                                                <div class="col-6">
+                                                    <p class="info-label mb-1">Total Cost</p>
+                                                    @{
+                                                        double cost = (booking.room?.cost ?? 0) * (booking.endDate - booking.startDate).Days;
+                                                    }
+                                                    <h6 class="info-value mb-0">@(cost.ToString("N2")) EGP</h6>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Cancel Button -->
+                                        <div class="d-grid">
+                                            @if (booking.startDate > DateTime.Today.AddDays(2))
+                                            {
+                                                <form asp-action="CancelBookingHotel" asp-controller="Tourist" method="post" onsubmit="return confirm('Are you sure you want to cancel this booking? A refund process will be initiated.')">
+                                                    <input type="hidden" name="bookId" value="@booking.bookId" />
+                                                    <button type="submit" class="cancel-btn">
+                                                        <i class="bi bi-x-circle me-2"></i>Cancel Booking
+                                                    </button>
+                                                </form>
+                                            }
+                                        else
+                                        {
+                                            <button class="disabled-btn" disabled>
+                                                <i class="bi bi-lock-fill me-2"></i>Cancellation Not Allowed (48h rule)
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                }
+
+                <!-- Trip Bookings Section -->
+                @if (Model.TripBookings != null && Model.TripBookings.Any())
+                {
+                    <h3 class="section-title mb-4 mt-5" style="color: var(--primary-color);">
+                        <i class="bi bi-compass me-2"></i>Trip Bookings
+                    </h3>
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                        @foreach (var trip in Model.TripBookings.OrderByDescending(b => b.BookingDate))
+                        {
+                            <div class="col">
+                                <div class="booking-card">
+                                    <div class="booking-card-body">
+                                        @if (trip.MainImage != null && trip.MainImage.Length > 0)
+                                        {
+                                            var base64Image = Convert.ToBase64String(trip.MainImage);
+                                            <img src="data:image/jpeg;base64,@base64Image" alt="@trip.TripName" 
+                                                 style="width: 100%; height: 150px; object-fit: cover; border-radius: 10px; margin-bottom: 15px;" />
+                                        }
+
+                                        <h5 class="booking-hotel-name">
+                                            <i class="bi bi-pin-map-fill me-2"></i>@trip.TripName
+                                        </h5>
+
+                                        <p class="booking-subtitle">
+                                            Booking ID: <span class="fw-semibold text-dark">#@trip.BookingId</span> |
+                                            Destination: <span class="fw-semibold">@trip.Destination</span>
+                                        </p>
+
+                                        <div class="booking-divider"></div>
+
+                                        <!-- Trip Dates -->
+                                        <div class="booking-date-section">
+                                            <div class="row text-center">
+                                                <div class="col-6">
+                                                    <p class="date-label checkin mb-1">Booked On</p>
+                                                    <h6 class="date-value mb-0">@trip.BookingDate.ToString("MMM dd, yyyy")</h6>
+                                                </div>
+                                                <div class="col-6">
+                                                    <p class="date-label checkout mb-1">Trip Starts</p>
+                                                    <h6 class="date-value mb-0">@trip.StartDate.ToString("MMM dd, yyyy")</h6>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Trip Info -->
+                                        <div class="booking-info-section">
+                                            <div class="row">
+                                                <div class="col-6">
+                                                    <p class="info-label mb-1">Duration</p>
+                                                    <h6 class="info-value mb-0">@trip.Duration days</h6>
+                                                </div>
+                                                <div class="col-6">
+                                                    <p class="info-label mb-1">Total Cost</p>
+                                                    <h6 class="info-value mb-0">@trip.TotalPrice.ToString("N2") EGP</h6>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Trip Status -->
+                                        <div class="d-grid">
+                                            @if (trip.StartDate > DateTime.Today.AddDays(2))
+                                            {
+                                                <button class="cancel-btn" disabled>
+                                                    <i class="bi bi-check-circle me-2"></i>Confirmed - Starts @trip.StartDate.ToString("MMM dd")
+                                                </button>
+                                            }
+                                            else if (trip.StartDate <= DateTime.Today && trip.StartDate.AddDays(trip.Duration) >= DateTime.Today)
+                                            {
+                                                <button class="disabled-btn" style="background: var(--success-color);">
+                                                    <i class="bi bi-airplane-fill me-2"></i>Trip In Progress
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button class="disabled-btn">
+                                                    <i class="bi bi-flag-fill me-2"></i>Trip Completed
+                                                </button>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            }
+        </div>
+    </main>
+
+  
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const footer = document.getElementById('footer');
+
+            sidebar.classList.toggle('closed');
+            mainContent.classList.toggle('expanded');
+            footer.classList.toggle('expanded');
+        }
+    </script>
+</body>
+</html>

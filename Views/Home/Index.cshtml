@@ -1,0 +1,252 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tourism - Discover Your Next Adventure</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Consistent Purple Theme */
+            --primary-color: #6b21a8; /* Dark Purple */
+            --primary-light: #8b5cf6; /* Light Purple for buttons/hover */
+            --text-dark: #1f2937;
+            --text-muted: #6b7280;
+            --bg-light: #f7f9fc;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #ffffff;
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Removed Hero Section Styling */
+
+        /* Section Title */
+        .section-title {
+            text-align: center;
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin: 4rem 0 2.5rem; /* Adjusted top margin since hero is gone */
+            color: var(--primary-color);
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Cards Styling */
+        .cards-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-bottom: 5rem;
+        }
+
+        .card-role {
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border: none;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            height: 100%;
+        }
+
+            .card-role:hover {
+                transform: translateY(-8px);
+                border: 2px solid var(--primary-light);
+                box-shadow: 0 20px 40px rgba(107, 33, 168, 0.2);
+            }
+
+        .card-icon {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 1.5rem;
+            background: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #ffffff;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-role:hover .card-icon {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+            transform: scale(1.05);
+        }
+
+        .card-role h3 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--primary-color);
+        }
+
+        .card-role p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        /* Footer */
+        .site-footer {
+            background-color: #000 !important;
+            color: #fff !important;
+            width: 100%;
+            padding: 40px 0;
+            margin-left: 250px;
+            transition: margin-left 0.3s ease;
+        }
+
+            .site-footer.expanded {
+                margin-left: 0;
+            }
+
+            .site-footer a {
+                color: #fff !important;
+                text-decoration: none;
+            }
+
+                .site-footer a:hover {
+                    color: #7c3aed !important;
+                }
+
+        @@media (max-width: 992px) {
+            .section-title
+
+        {
+            font-size: 2.2rem;
+        }
+
+        }
+
+        @@media (max-width: 576px) {
+            .section-title
+
+        {
+            margin: 3rem 0 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="roles">
+        <h2 class="section-title">
+            <i class="bi bi-person-circle me-3" style="font-size: 2.2rem;"></i>Join Us
+        </h2>
+        <p class="section-subtitle">Select your role to access the corresponding portal.</p>
+
+        <div class="cards-container row g-4">
+            <div class="col-lg-3 col-md-6">
+                <a href="/Tourist/login" class="card-role">
+                    <div class="card-icon">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <h3>Tourist</h3>
+                    <p>Explore destinations, book Hotels and Restaurants, and discover many products from store.</p>
+                </a>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <a href="/Merchant/login" class="card-role">
+                    <div class="card-icon">
+                        <i class="bi bi-shop-window"></i>
+                    </div>
+                    <h3>Merchant</h3>
+                    <p>Manage your store, showcase products, and connect with global travelers.</p>
+                </a>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <a href="/Hotel/login" class="card-role">
+                    <div class="card-icon">
+                        <i class="bi bi-house-fill"></i>
+                    </div>
+                    <h3>Hotel Partner</h3>
+                    <p>Manage reservations, offer exclusive deals, and enhance guest experience.</p>
+                </a>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <a href="/Restaurant/login" class="card-role">
+                    <div class="card-icon">
+                        <i class="bi bi-cup-hot-fill"></i>
+                    </div>
+                    <h3>Restaurant Partner</h3>
+                    <p>Showcase your cuisine, take bookings, and engage with tourists.</p>
+                </a>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <a href="/TourGuide/Login" class="card-role allowed-for-tourguide">
+                    <div class="card-icon">
+                        <i class="bi bi-compass-fill"></i>
+                    </div>
+                    <h3>Tour Guide</h3>
+                    <p>Create and manage tour packages, share your expertise with travelers.</p>
+                </a>
+            </div>
+        </div>
+    </div>
+    <!-- Footer -->
+    <footer class="site-footer expanded" id="footer">
+        <div class="container py-4">
+            <div class="row text-white">
+                <div class="col-md-4 mb-3">
+                    <h5><i class="bi bi-compass me-2"></i>Tourism</h5>
+                    <p>Your one-stop destination for all travel essentials and local experiences!</p>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/"><i class="bi bi-house me-2"></i>Home</a></li>
+                        <li><a href="/ecommerce"><i class="bi bi-shop me-2"></i>Shop</a></li>
+                        <li><a href="/orders"><i class="bi bi-bag-check me-2"></i>Orders</a></li>
+                        <li><a href="/contact"><i class="bi bi-envelope me-2"></i>Contact</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <h5>Follow Us</h5>
+                    <a href="#" class="text-white me-3"><i class="bi bi-facebook"></i> Facebook</a><br>
+                    <a href="#" class="text-white me-3"><i class="bi bi-twitter"></i> Twitter</a><br>
+                    <a href="#" class="text-white"><i class="bi bi-instagram"></i> Instagram</a>
+                </div>
+            </div>
+
+            <hr class="bg-light" />
+
+            <div class="text-center text-white">
+                &copy; @DateTime.Now.Year Tourism. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+   
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
